@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
 <h3 align="center">career-agent Addon</h3>
-<p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis, Erinnerung an Portalprofile, automatische Updates.</p>
+<p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis , Erinnerung an Portalprofile, automatische Updates.</p>
 
 <p align="center"><img src="docs/images/hero-banner.jpg" alt="career-ops" width="800"></p>
 
