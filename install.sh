@@ -22,7 +22,8 @@ grep -qx 'addon/' "$EXCL" 2>/dev/null || echo 'addon/' >> "$EXCL"
 (cd "$ADDON" && npm test >/dev/null) || { echo "Addon-Tests fehlgeschlagen: cd addon && npm test"; exit 1; }
 echo "Addon-Tests ok"
 
-# 3. Dienste: Addon-GUI (127.0.0.1:3101) und täglicher Lauf 07:30
+# 3. Dienste: Addon-GUI (127.0.0.1:3101) und täglicher Lauf 07:30 (ADDON_NO_SERVICES=1 überspringt das, z. B. für Tests)
+if [ "${ADDON_NO_SERVICES:-}" = 1 ]; then echo "Dienste übersprungen (ADDON_NO_SERVICES=1)"; echo "Fertig."; exit 0; fi
 mkdir -p "$UNITS"
 cat > "$UNITS/career-agent-addon.service" <<UNIT
 [Unit]

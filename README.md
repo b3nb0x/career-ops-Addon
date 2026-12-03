@@ -1,38 +1,105 @@
-# career-agent Addon
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
-career-ops bleibt unverändert, und dieses Addon dockt daran an. Der Ordner steht in `.git/info/exclude`. Deshalb sieht git ihn nicht, und ein career-ops-Update fasst ihn nie an.
+<h3 align="center">career-agent Addon</h3>
+<p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis, Erinnerung an Portalprofile, automatische Updates.</p>
 
-| Datei | Zweck |
-|---|---|
-| `nachweis-xlsx.mjs` | Erstellt den Nachweis der Eigenbemühungen als XLSX für Behörden: `node addon/nachweis-xlsx.mjs [--from …] [--to …] [--all]` |
-| `mail.mjs` | Prüft das Postfach (`test`), ruft Mails nur lesend ab (`fetch`) und sendet erst nach Bestätigung im Terminal (`send`) |
-| `portal-profiles.mjs` | Erinnert, wann die Portalprofile zu aktualisieren sind: `node addon/portal-profiles.mjs [done <Portal>]` |
-| `web/server.mjs` | Addon-Oberfläche unter `https://<server>/addon/` (Dienst `career-agent-addon`, Port 127.0.0.1:3101) |
-| `daily.sh` | Täglicher Lauf um 07:30 (Timer `career-agent-daily`): Update, Addon-Tests, bei Fehler Rollback, dann Scan und Export |
-| `lib/core.mjs` | Einzige Stelle, an der das Addon Grundcode importiert |
+<p align="center"><img src="docs/images/hero-banner.jpg" alt="career-ops" width="800"></p>
 
-## Zugangsdaten für E-Mail (`.env` im Ordner career-agent)
+> **Inoffizielles Addon.** Es ändert keine einzige Datei von career-ops. Der Grundcode bleibt exakt so, wie er veröffentlicht wurde, damit Updates ohne Konflikte durchlaufen. Das Addon liegt als eigener Ordner `addon/` daneben.
+
+## Installation
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/OWNER/career-agent-addon/main/bootstrap.sh | sh
+```
+
+Wer ein Skript vor dem Ausführen lesen möchte:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/OWNER/career-agent-addon/main/bootstrap.sh
+less bootstrap.sh && sh bootstrap.sh
+```
+
+Das Skript holt das letzte **veröffentlichte Release** von career-ops nach `~/career-agent`, klont dieses Addon nach `~/career-agent/addon` und führt `addon/install.sh` aus. Einen vorhandenen Ordner überschreibt es nie.
+
+| Variable | Standard | Zweck |
+|---|---|---|
+| `TARGET` | `~/career-agent` | Zielordner |
+| `ADDON_NO_SERVICES` | — | `1` = keine systemd-Dienste einrichten |
+| `CAREER_OPS_REPO`, `ADDON_REPO` | GitHub | andere Quellen, zum Beispiel ein eigener Spiegel |
+
+Voraussetzungen sind git, Node.js mit npm und unter Linux systemd für die Dienste.
+
+**Das Addon in eine bestehende career-ops-Installation einbauen:**
+`git clone https://github.com/OWNER/career-agent-addon.git addon` im career-ops-Ordner ausführen, danach `sh addon/install.sh`.
+
+## Funktionen
+
+| | Befehl | Was es tut |
+|---|---|---|
+| 📄 **Bewerbungsnachweis (XLSX)** | `node addon/nachweis-xlsx.mjs [--from JJJJ-MM-TT] [--to …] [--all]` | Erstellt den Nachweis der Eigenbemühungen für Behörden aus dem career-ops-Tracker. Spalten: Datum mit Datumsquelle, Arbeitgeber, Stelle, Bewerbungsart, Status, Gespräch, Absage. Kommt ohne zusätzliche Software aus. |
+| ✉️ **E-Mail** | `node addon/mail.mjs test \| fetch \| send` | Funktioniert mit IMAP und SMTP bei jedem Anbieter. `fetch` liest nur und übergibt die Mails an `reply-watch.mjs` von career-ops. `send` zeigt eine Vorschau und sendet **nur nach Eingabe von „ja“ im Terminal**, legt eine Kopie unter „Gesendet“ ab und setzt den Tracker auf Applied. |
+| 🔔 **Portalprofile** | `node addon/portal-profiles.mjs [done <Portal>]` | Erinnert, wann die Profile auf BA-Jobbörse, StepStone, Indeed, LinkedIn und XING zu aktualisieren sind. Die Texte schreibt der Agent, eingefügt wird von Hand. Das Addon meldet sich nie bei Portalen an. |
+| 🖥️ **Addon-Oberfläche** | Dienst `career-agent-addon` | Nachweis herunterladen, Portalstatus und gesendete Mails ansehen. Läuft auf `127.0.0.1:3101` neben der career-ops-Oberfläche. |
+| 🔄 **Auto-Update mit Rollback** | Timer `career-agent-daily`, 07:30 | Spielt neue career-ops-Releases ein und führt danach die Addon-Tests aus. Schlägt etwas fehl, rollt es das Update **automatisch zurück**. Danach laufen Stellensuche und Export. |
+
+## So dockt das Addon an
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-system-overview-dark.svg"><img src="docs/images/architecture-system-overview-light.svg" alt="career-ops Systemübersicht" width="760"></picture></p>
+
+```
+career-agent/              career-ops, unverändert (git status bleibt leer)
+└── addon/                 dieses Repo: eigenes git, für career-ops unsichtbar (.git/info/exclude)
+    ├── lib/core.mjs       einzige Stelle, an der das Addon Grundcode importiert
+    ├── nachweis-xlsx.mjs · mail.mjs · portal-profiles.mjs
+    ├── web/server.mjs     Addon-Oberfläche
+    ├── daily.sh           Update → Tests → bei Fehler Rollback → Scan → Export
+    ├── install.sh         Abhängigkeiten, Tests, Dienste (mehrfach ausführbar)
+    └── bootstrap.sh       Einrichtung in einem Schritt
+```
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg"><img src="docs/images/how-it-works-light.svg" alt="So arbeitet career-ops: Stellenanzeige rein, Bewertung, Bericht, CV und Tracker-Eintrag raus" width="760"></picture></p>
+
+Bewertung, CVs und Tracker bleiben Aufgabe von career-ops. Das Addon liest den Tracker und schreibt nur über die Werkzeuge von career-ops hinein, zum Beispiel `set-status.mjs`.
+
+## Einrichtung
+
+**E-Mail:** In die `.env` im career-agent-Ordner eintragen:
 
 ```
 MAIL_USER=du@example.de
 MAIL_PASS=…
-MAIL_IMAP_HOST=…          # z. B. imap.ionos.de
-MAIL_SMTP_HOST=…          # z. B. smtp.ionos.de
+MAIL_IMAP_HOST=imap.example.de      # GMX: imap.gmx.net · web.de: imap.web.de · IONOS: imap.ionos.de · Gmail: imap.gmail.com
+MAIL_SMTP_HOST=smtp.example.de      # GMX: mail.gmx.net · web.de: smtp.web.de · IONOS: smtp.ionos.de · Gmail: smtp.gmail.com
 # optional: MAIL_IMAP_PORT=993  MAIL_SMTP_PORT=465 (oder 587)  MAIL_FROM="Name <adresse>"
+```
+
+Danach prüfen mit `node addon/mail.mjs test`.
+
+**Zugriff aus dem Netz:** Die Oberflächen haben keine eigene Anmeldung und lauschen deshalb nur auf 127.0.0.1. Für den Zugriff aus dem Heimnetz gehört ein Reverse-Proxy mit HTTPS und Passwort davor, zum Beispiel nginx:
+
+```nginx
+location = /addon { return 301 /addon/; }
+location /addon/ { proxy_pass http://127.0.0.1:3101/; proxy_set_header Host $http_host; }
+location /       { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $http_host; }   # career-ops-Oberfläche
 ```
 
 ## Wenn ein Update zurückgerollt wurde
 
-Dann existiert `data/UPDATE-PROBLEM.txt`, und in `data/scan.log` steht ein Eintrag mit `[daily]`. Führe `cd addon && npm test` aus. Meist ist nur `lib/core.mjs` an die geänderte Schnittstelle anzupassen.
+Dann existiert `data/UPDATE-PROBLEM.txt`, und in `data/scan.log` steht ein Eintrag mit `[daily]`. Führe `cd addon && npm test` aus. Meist ist nur `lib/core.mjs` an die geänderte Schnittstelle von career-ops anzupassen.
 
-## Installieren
+## Grundsätze
 
-1. career-ops installieren (`git clone https://github.com/career-ops-hq/career-ops.git`, danach `npm install`).
-2. Den Addon-Ordner als `addon/` in den career-ops-Ordner legen:
-   `git clone <addon-repo> career-ops/addon`, oder den Ordner kopieren.
-3. `sh addon/install.sh` ausführen.
-   - Es blendet den Ordner für git aus und installiert die Abhängigkeiten.
-   - Es führt die Tests aus und richtet die Dienste ein (`career-agent-addon`, Timer `career-agent-daily`).
-   - Es meldet, ob nginx `/addon/` schon weiterleitet.
+- **Nichts geht ohne dich raus.** Bewerbungen und Mails verschickst du selbst, das Addon sendet nur nach deiner Bestätigung im Terminal.
+- **Keine Portal-Automatisierung.** Es gibt keine Logins und kein Scraping hinter einer Anmeldung, wegen der Nutzungsbedingungen der Portale.
+- **Lokal.** Daten verlassen den Rechner nur über deinen eigenen Mailserver.
 
-Das Skript lässt sich gefahrlos wiederholen, zum Beispiel nach einem Restore oder einer Reparatur.
+## Tests
+
+```sh
+cd addon && npm test
+```
+
+## Herkunft
+
+career-ops stammt von [@santifer](https://github.com/santifer) und der career-ops-Community (MIT). Die Bilder unter `docs/images/` stammen aus career-ops, siehe [`docs/images/NOTICE`](docs/images/NOTICE).
