@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="72" viewBox="0 0 320 72" role="img" aria-label="career-agent">
+<title>career-agent</title><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e11d48"/></marker>
+</defs><g transform="translate(8 8) scale(0.875)">
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <rect x="14" y="14" width="20" height="20" rx="5" fill="#fff" opacity=".95"/>
+  <rect x="30" y="30" width="20" height="20" rx="5" fill="#fff" opacity=".6"/>
+  <circle cx="40" cy="22" r="5" fill="#fff" opacity=".95"/>
+</g>
+<text x="80" y="47" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="34" font-weight="700" fill="#0f172a" letter-spacing="-0.5">career<tspan fill="url(#g)">-agent</tspan></text></svg>

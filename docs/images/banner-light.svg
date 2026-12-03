@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="career-agent: Addon für career-ops">
+<title>career-agent: Addon für career-ops</title>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e11d48"/></marker>
+</defs>
+<clipPath id="c"><rect width="1200" height="340" rx="20"/></clipPath>
+<g clip-path="url(#c)"><rect width="1200" height="340" fill="#ffffff"/>
+<circle cx="1010" cy="40" r="220" fill="url(#g)" opacity=".14"/>
+<circle cx="1150" cy="330" r="160" fill="url(#g)" opacity=".10"/>
+<g transform="translate(64 52) scale(1.125)">
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <rect x="14" y="14" width="20" height="20" rx="5" fill="#fff" opacity=".95"/>
+  <rect x="30" y="30" width="20" height="20" rx="5" fill="#fff" opacity=".6"/>
+  <circle cx="40" cy="22" r="5" fill="#fff" opacity=".95"/>
+</g>
+<text x="156" y="108" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="54" font-weight="800" fill="#0f172a" letter-spacing="-1.5">career<tspan fill="url(#g)">-agent</tspan></text>
+<text x="64" y="180" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="26" font-weight="600" fill="#0f172a">Das Addon für career-ops, gemacht für die Jobsuche in Deutschland</text>
+<text x="64" y="216" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="19" fill="#5b6577">Dockt an, ohne den Grundcode zu ändern. Updates laufen automatisch.</text>
+<rect x="64" y="252" width="158" height="38" rx="19" fill="#eef2ff" stroke="#d9e0ea"/><circle cx="82" cy="271" r="4" fill="url(#g)"/><text x="96" y="277" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="16" font-weight="500" fill="#0f172a">XLSX-Nachweis</text><rect x="233.8" y="252" width="98" height="38" rx="19" fill="#eef2ff" stroke="#d9e0ea"/><circle cx="251.8" cy="271" r="4" fill="url(#g)"/><text x="265.8" y="277" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="16" font-weight="500" fill="#0f172a">E-Mail</text><rect x="343.4" y="252" width="158" height="38" rx="19" fill="#eef2ff" stroke="#d9e0ea"/><circle cx="361.4" cy="271" r="4" fill="url(#g)"/><text x="375.4" y="277" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="16" font-weight="500" fill="#0f172a">Portalprofile</text><rect x="513.2" y="252" width="123" height="38" rx="19" fill="#eef2ff" stroke="#d9e0ea"/><circle cx="531.2" cy="271" r="4" fill="url(#g)"/><text x="545.2" y="277" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="16" font-weight="500" fill="#0f172a">Addon-GUI</text><rect x="648.6" y="252" width="235" height="38" rx="19" fill="#eef2ff" stroke="#d9e0ea"/><circle cx="666.6" cy="271" r="4" fill="url(#g)"/><text x="680.6" y="277" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="16" font-weight="500" fill="#0f172a">Auto-Update + Rollback</text></g>
+</svg>

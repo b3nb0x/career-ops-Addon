@@ -1,9 +1,9 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img src="docs/images/logo-light.svg" alt="career-agent" width="320"></picture></p>
 
 <h3 align="center">career-agent Addon</h3>
 <p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis , Erinnerung an Portalprofile, automatische Updates.</p>
 
-<p align="center"><img src="docs/images/hero-banner.jpg" alt="career-ops" width="800"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg"><img src="docs/images/banner-light.svg" alt="career-agent: Addon für career-ops mit XLSX-Nachweis, E-Mail, Portalprofilen, Addon-GUI und Auto-Update mit Rollback" width="900"></picture></p>
 
 > **Inoffizielles Addon.** Es ändert keine einzige Datei von career-ops. Der Grundcode bleibt exakt so, wie er veröffentlicht wurde, damit Updates ohne Konflikte durchlaufen. Das Addon liegt als eigener Ordner `addon/` daneben.
 
@@ -45,7 +45,7 @@ Voraussetzungen sind git, Node.js mit npm und unter Linux systemd für die Diens
 
 ## So dockt das Addon an
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-system-overview-dark.svg"><img src="docs/images/architecture-system-overview-light.svg" alt="career-ops Systemübersicht" width="760"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg"><img src="docs/images/architecture-light.svg" alt="So dockt das Addon an: career-ops bleibt unverändert, das Addon greift nur über lib/core.mjs zu" width="900"></picture></p>
 
 ```
 career-agent/              career-ops, unverändert (git status bleibt leer)
@@ -57,8 +57,6 @@ career-agent/              career-ops, unverändert (git status bleibt leer)
     ├── install.sh         Abhängigkeiten, Tests, Dienste (mehrfach ausführbar)
     └── bootstrap.sh       Einrichtung in einem Schritt
 ```
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg"><img src="docs/images/how-it-works-light.svg" alt="So arbeitet career-ops: Stellenanzeige rein, Bewertung, Bericht, CV und Tracker-Eintrag raus" width="760"></picture></p>
 
 Bewertung, CVs und Tracker bleiben Aufgabe von career-ops. Das Addon liest den Tracker und schreibt nur über die Werkzeuge von career-ops hinein, zum Beispiel `set-status.mjs`.
 
@@ -86,6 +84,8 @@ location /       { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $http
 
 ## Wenn ein Update zurückgerollt wurde
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg"><img src="docs/images/flow-light.svg" alt="Täglicher Ablauf: Update, Tests, bei Fehler Rollback, dann Scan und Export" width="820"></picture></p>
+
 Dann existiert `data/UPDATE-PROBLEM.txt`, und in `data/scan.log` steht ein Eintrag mit `[daily]`. Führe `cd addon && npm test` aus. Meist ist nur `lib/core.mjs` an die geänderte Schnittstelle von career-ops anzupassen.
 
 ## Grundsätze
@@ -102,4 +102,4 @@ cd addon && npm test
 
 ## Herkunft
 
-Addon: MIT, siehe [`LICENSE`](LICENSE). career-ops stammt von [@santifer](https://github.com/santifer) und der career-ops-Community (MIT). Die Bilder unter `docs/images/` stammen aus career-ops, siehe [`docs/images/NOTICE`](docs/images/NOTICE).
+Addon: MIT, siehe [`LICENSE`](LICENSE). career-ops stammt von [@santifer](https://github.com/santifer) und der career-ops-Community (MIT).
