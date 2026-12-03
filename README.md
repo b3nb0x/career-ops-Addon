@@ -37,7 +37,7 @@ Voraussetzungen sind git, Node.js mit npm und unter Linux systemd für die Diens
 
 | | Befehl | Was es tut |
 |---|---|---|
-| 📄 **Bewerbungsnachweis (XLSX)** | `node addon/nachweis-xlsx.mjs [--from JJJJ-MM-TT] [--to …] [--all]` | Erstellt den Nachweis der Eigenbemühungen für Behörden aus dem career-ops-Tracker. Spalten: Datum mit Datumsquelle, Arbeitgeber, Stelle, Bewerbungsart, Status, Gespräch, Absage. Kommt ohne zusätzliche Software aus. |
+| 📄 **Bewerbungsnachweis (XLSX)** | `node addon/nachweis-xlsx.mjs [--from JJJJ-MM-TT] [--to …] [--all]` | Erstellt den Nachweis der Eigenbemühungen . Spalten: Datum mit Datumsquelle, Arbeitgeber, Stelle, Bewerbungsart, Status, Gespräch, Absage. Kommt ohne zusätzliche Software aus. |
 | ✉️ **E-Mail** | `node addon/mail.mjs test \| fetch \| send` | Funktioniert mit IMAP und SMTP bei jedem Anbieter. `fetch` liest nur und übergibt die Mails an `reply-watch.mjs` von career-ops. `send` zeigt eine Vorschau und sendet **nur nach Eingabe von „ja“ im Terminal**, legt eine Kopie unter „Gesendet“ ab und setzt den Tracker auf Applied. |
 | 🔔 **Portalprofile** | `node addon/portal-profiles.mjs [done <Portal>]` | Erinnert, wann die Profile auf BA-Jobbörse, StepStone, Indeed, LinkedIn und XING zu aktualisieren sind. Die Texte schreibt der Agent, eingefügt wird von Hand. Das Addon meldet sich nie bei Portalen an. |
 | 🖥️ **Addon-Oberfläche** | Dienst `career-agent-addon` | Nachweis herunterladen, Portalstatus und gesendete Mails ansehen. Läuft auf `127.0.0.1:3101` neben der career-ops-Oberfläche. |
