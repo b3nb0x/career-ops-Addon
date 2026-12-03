@@ -7,7 +7,7 @@ main() {
   set -eu
   TARGET="${TARGET:-$HOME/career-agent}"
   CAREER_OPS_REPO="${CAREER_OPS_REPO:-https://github.com/career-ops-hq/career-ops.git}"
-  ADDON_REPO="${ADDON_REPO:-https://github.com/OWNER/career-agent-addon.git}"
+  ADDON_REPO="${ADDON_REPO:-https://github.com/b3nb0x/career-ops-Addon.git}"
   for c in git node npm; do command -v "$c" >/dev/null || { echo "Fehlt: $c (bitte zuerst installieren)"; exit 1; }; done
   # Nie über bestehende Daten installieren
   [ ! -e "$TARGET" ] || { echo "$TARGET existiert schon, nichts geändert. Anderen Ordner wählen: TARGET=/pfad sh bootstrap.sh"; exit 1; }

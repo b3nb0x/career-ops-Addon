@@ -10,13 +10,13 @@
 ## Installation
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OWNER/career-agent-addon/main/bootstrap.sh | sh
+curl -fsSL https://raw.githubusercontent.com/b3nb0x/career-ops-Addon/main/bootstrap.sh | sh
 ```
 
 Wer ein Skript vor dem Ausführen lesen möchte:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/OWNER/career-agent-addon/main/bootstrap.sh
+curl -fsSLO https://raw.githubusercontent.com/b3nb0x/career-ops-Addon/main/bootstrap.sh
 less bootstrap.sh && sh bootstrap.sh
 ```
 
@@ -31,7 +31,7 @@ Das Skript holt das letzte **veröffentlichte Release** von career-ops nach `~/c
 Voraussetzungen sind git, Node.js mit npm und unter Linux systemd für die Dienste.
 
 **Das Addon in eine bestehende career-ops-Installation einbauen:**
-`git clone https://github.com/OWNER/career-agent-addon.git addon` im career-ops-Ordner ausführen, danach `sh addon/install.sh`.
+`git clone https://github.com/b3nb0x/career-ops-Addon.git addon` im career-ops-Ordner ausführen, danach `sh addon/install.sh`.
 
 ## Funktionen
 
@@ -102,4 +102,4 @@ cd addon && npm test
 
 ## Herkunft
 
-career-ops stammt von [@santifer](https://github.com/santifer) und der career-ops-Community (MIT). Die Bilder unter `docs/images/` stammen aus career-ops, siehe [`docs/images/NOTICE`](docs/images/NOTICE).
+Addon: MIT, siehe [`LICENSE`](LICENSE). career-ops stammt von [@santifer](https://github.com/santifer) und der career-ops-Community (MIT). Die Bilder unter `docs/images/` stammen aus career-ops, siehe [`docs/images/NOTICE`](docs/images/NOTICE).
