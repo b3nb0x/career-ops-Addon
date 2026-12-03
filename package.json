@@ -1,0 +1,14 @@
+{
+  "name": "career-agent-addon",
+  "private": true,
+  "description": "Zusatzfunktionen für career-ops: E-Mail (IMAP/SMTP), Portal-Erinnerung, XLSX-Nachweis, Addon-Weboberfläche",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "web": "node web/server.mjs"
+  },
+  "dependencies": {
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.2",
+    "nodemailer": "^10.6.3"
+  }
+}
