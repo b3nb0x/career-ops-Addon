@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img src="docs/images/logo-light.svg" alt="career-agent" width="320"></picture></p>
 
 <h3 align="center">career-agent Addon</h3>
-<p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis , Erinnerung an Portalprofile, automatische Updates.</p>
+<p align="center">Erweiterungen für <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> für die Jobsuche in Deutschland:<br>E-Mail, Bewerbungsnachweis, Erinnerung an Portalprofile, automatische Updates.</p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg"><img src="docs/images/banner-light.svg" alt="career-agent: Addon für career-ops mit XLSX-Nachweis, E-Mail, Portalprofilen, Addon-GUI und Auto-Update mit Rollback" width="900"></picture></p>
 
@@ -37,7 +37,7 @@ Voraussetzungen sind git, Node.js mit npm und unter Linux systemd für die Diens
 
 | | Befehl | Was es tut |
 |---|---|---|
-| 📄 **Bewerbungsnachweis (XLSX)** | `node addon/nachweis-xlsx.mjs [--from JJJJ-MM-TT] [--to …] [--all]` | Erstellt den Nachweis der Eigenbemühungen . Spalten: Datum mit Datumsquelle, Arbeitgeber, Stelle, Bewerbungsart, Status, Gespräch, Absage. Kommt ohne zusätzliche Software aus. |
+| 📄 **Bewerbungsnachweis (XLSX)** | `node addon/nachweis-xlsx.mjs [--from JJJJ-MM-TT] [--to …] [--all]` | Erstellt den Nachweis der Eigenbemühungen für Behörden. Spalten: Datum mit Datumsquelle, Arbeitgeber, Stelle, Bewerbungsart, Status, Gespräch, Absage. Kommt ohne zusätzliche Software aus. |
 | ✉️ **E-Mail** | `node addon/mail.mjs test \| fetch \| send` | Funktioniert mit IMAP und SMTP bei jedem Anbieter. `fetch` liest nur und übergibt die Mails an `reply-watch.mjs` von career-ops. `send` zeigt eine Vorschau und sendet **nur nach Eingabe von „ja“ im Terminal**, legt eine Kopie unter „Gesendet“ ab und setzt den Tracker auf Applied. |
 | 🔔 **Portalprofile** | `node addon/portal-profiles.mjs [done <Portal>]` | Erinnert, wann die Profile auf BA-Jobbörse, StepStone, Indeed, LinkedIn und XING zu aktualisieren sind. Die Texte schreibt der Agent, eingefügt wird von Hand. Das Addon meldet sich nie bei Portalen an. |
 | 🖥️ **Addon-Oberfläche** | Dienst `career-agent-addon` | Nachweis herunterladen, Portalstatus und gesendete Mails ansehen. Läuft auf `127.0.0.1:3101` neben der career-ops-Oberfläche. |
