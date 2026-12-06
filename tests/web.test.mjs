@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { handler, sameOrigin } from '../web/server.mjs';
@@ -12,8 +12,9 @@ test('sameOrigin accepts only the own host', () => {
   assert.ok(!sameOrigin({ host: '192.168.1.10:8443' }));
 });
 
-test('page, xlsx download, bad date and CSRF refusal', async () => {
+test('page, xlsx download, bad date and CSRF refusal', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'addon-web-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'data'));
   writeFileSync(join(root, 'data', 'applications.md'), '| # | Date | Company | Role | Score | Status | PDF | Report | Notes |\n|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-06 | A | B | N/A | Applied | ❌ | — | selbst beworben |\n');
   const srv = createServer(handler(root)).listen(0, '127.0.0.1');

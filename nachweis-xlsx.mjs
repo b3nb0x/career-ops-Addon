@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { crc32 } from 'node:zlib';
 import { getCareerOpsRoot, getProfilePath, resolveTrackerPath, resolveColumns, parseTrackerRow,
-  statusLogAppliedDates, resolveAppliedDate, isMainModule, loadYaml, validateFlags, flagValue } from './lib/core.mjs';
+  statusLogAppliedDates, resolveAppliedDate, isMainModule, loadYaml, validateFlags, flagValue, localDay } from './lib/core.mjs';
 
 const APPLIED_STATES = new Set(['applied', 'responded', 'assessment', 'interview', 'offer', 'hired', 'rejected']);
 const STATUS_DE = {
@@ -47,8 +47,11 @@ export function buildRows(trackerText, statusLogText, { from, to, all = false } 
     const listed = !hasApplied && LISTED.test(notes);
     if (!all && !hasApplied && !listed && !APPLIED_STATES.has(status)) continue;
     const date = appliedDate || r.date || '';
-    if (from && date && date < from) continue;
-    if (to && date && date > to) continue;
+    // Mit Zeitraumfilter gehoeren Zeilen ohne Datum nicht in den Nachweis (sie fielen sonst
+    // durch jeden Filter und verfaelschten den Zeitraum).
+    if ((from || to) && !date) continue;
+    if (from && date < from) continue;
+    if (to && date > to) continue;
     out.push({
       date,
       source: hasApplied ? 'erfasst' : listed ? 'Bewerbungsliste' : 'Bewertungsdatum (Bewerbungsdatum nicht erfasst)',
@@ -152,7 +155,7 @@ export function exportNachweis(root, { from, to, all = false } = {}) {
   let name = '';
   try { name = loadYaml(readFileSync(getProfilePath(root), 'utf8'))?.candidate?.full_name ?? ''; } catch { /* Name bleibt leer */ }
   const rows = buildRows(readFileSync(tracker, 'utf8'), existsSync(statusLog) ? readFileSync(statusLog, 'utf8') : '', { from, to, all });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const de = (d) => (d ? d.split('-').reverse().join('.') : '');
   const meta = { name, created: de(today), range: from || to ? `${de(from) || 'Beginn'} – ${de(to) || de(today)}` : 'gesamt' };
   return { buffer: buildXlsx(meta, rows), rows, today };

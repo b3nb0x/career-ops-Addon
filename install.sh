@@ -33,6 +33,7 @@ Description=career-agent Addon-GUI (127.0.0.1:3101, im Netz über nginx /addon/)
 Type=simple
 WorkingDirectory=$ROOT
 ExecStart=$NODE $ADDON/web/server.mjs
+UMask=0077
 Restart=always
 RestartSec=10
 
@@ -47,6 +48,7 @@ Description=career-agent: Update (mit Rollback) + tägliche Stellensuche + Bewer
 Type=oneshot
 WorkingDirectory=$ROOT
 Environment=NODE=$NODE
+UMask=0077
 ExecStart=/bin/sh -c 'exec $ADDON/daily.sh >> $ROOT/data/scan.log 2>&1'
 TimeoutStartSec=40min
 UNIT

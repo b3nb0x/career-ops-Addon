@@ -82,11 +82,15 @@ location /addon/ { proxy_pass http://127.0.0.1:3101/; proxy_set_header Host $htt
 location /       { proxy_pass http://127.0.0.1:3000; proxy_set_header Host $http_host; }   # career-ops-Oberfläche
 ```
 
+Die Addon-Oberfläche nimmt nur Anfragen an, deren `Host` eine IP-Adresse oder `localhost` ist (Schutz gegen DNS-Rebinding). Rufst du sie über einen Namen auf (z. B. `https://box.lan:8443/addon/`), trag ihn in der Unit ein: `Environment=ADDON_ALLOWED_HOSTS=box.lan`.
+
 ## Wenn ein Update zurückgerollt wurde
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg"><img src="docs/images/flow-light.svg" alt="Täglicher Ablauf: Update, Tests, bei Fehler Rollback, dann Scan und Export" width="820"></picture></p>
 
 Dann existiert `data/UPDATE-PROBLEM.txt`, und in `data/scan.log` steht ein Eintrag mit `[daily]`. Führe `cd addon && npm test` aus. Meist ist nur `lib/core.mjs` an die geänderte Schnittstelle von career-ops anzupassen.
+
+Die zurückgerollte Version steht in `data/UPDATE-REJECTED` und wird nicht jeden Tag erneut eingespielt; löschst du die Datei, versucht es der nächste Lauf wieder. Scheitert der Rollback selbst, sagt `UPDATE-PROBLEM.txt` das ausdrücklich, und der Timer-Lauf endet mit Fehler (`systemctl --user status career-agent-daily`).
 
 ## Grundsätze
 

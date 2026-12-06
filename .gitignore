@@ -1,1 +1,8 @@
 node_modules/
+# Zugangsdaten und personenbezogene Daten nie committen
+.env
+.env.*
+data/
+output/
+*.xlsx
+*.log

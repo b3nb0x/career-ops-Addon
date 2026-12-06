@@ -1,7 +1,8 @@
 #!/bin/sh
 # Einrichtung in einem Schritt:  curl -fsSL <raw-url>/bootstrap.sh | sh
 # Holt career-ops (letztes veröffentlichtes Release, unverändert) und dieses Addon, dann addon/install.sh.
-# Variablen: TARGET (Zielordner, Standard ~/career-agent), CAREER_OPS_REPO, ADDON_REPO, ADDON_NO_SERVICES=1
+# Variablen: TARGET (Zielordner, Standard ~/career-agent), CAREER_OPS_REPO, ADDON_REPO, ADDON_NO_SERVICES=1,
+#            ADDON_REF (Tag oder Commit des Addons; Standard: Stand von main - fuer reproduzierbare Installs setzen)
 # Alles steckt in main(), das erst in der letzten Zeile läuft: ein abgebrochener Download führt nichts halb aus.
 main() {
   set -eu
@@ -19,6 +20,8 @@ main() {
   echo "    Release $tag"
   echo "2/3 Addon holen"
   git clone -q "$ADDON_REPO" "$TARGET/addon"
+  if [ -n "${ADDON_REF:-}" ]; then git -C "$TARGET/addon" checkout -q "$ADDON_REF"; fi
+  echo "    Addon $(git -C "$TARGET/addon" rev-parse --short HEAD)"
   echo "3/3 installieren"
   (cd "$TARGET" && npm install --no-audit --no-fund --loglevel=error)
   sh "$TARGET/addon/install.sh"

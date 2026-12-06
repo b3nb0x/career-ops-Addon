@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import * as yaml from 'js-yaml';
-import { getCareerOpsRoot, isMainModule, loadYaml, validateFlags, flagValue } from './lib/core.mjs';
+import { getCareerOpsRoot, isMainModule, loadYaml, validateFlags, flagValue, localDay } from './lib/core.mjs';
 
 export const DEFAULT_PORTALS = [
   { name: 'BA-Jobbörse', url: 'https://www.arbeitsagentur.de/jobsuche/', interval_days: 14, last_updated: null },
@@ -48,7 +48,7 @@ if (isMainModule(import.meta.url)) {
   }
   const data = loadYaml(readFileSync(file, 'utf8')) ?? {};
   const portals = Array.isArray(data.portals) ? data.portals : [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const positional = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--on');
   const cmd = positional[0] ?? 'status';
 

@@ -7,9 +7,9 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { getCareerOpsRoot, loadYaml } from '../lib/core.mjs';
+import { getCareerOpsRoot, loadYaml, localDay } from '../lib/core.mjs';
 import { exportNachweis } from '../nachweis-xlsx.mjs';
 import { DEFAULT_PORTALS, withDue, slug } from '../portal-profiles.mjs';
 
@@ -18,6 +18,22 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const PORTAL_CLI = fileURLToPath(new URL('../portal-profiles.mjs', import.meta.url));
 
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** Host-Header pruefen (DNS-Rebinding): eine fremde Seite kann 127.0.0.1:3101 nur unter
+ *  einem eigenen Domainnamen erreichen. Erlaubt sind daher IP-Literale (direkt oder ueber
+ *  nginx mit Host $http_host), localhost und Namen aus ADDON_ALLOWED_HOSTS. Pure, fuer Tests. */
+export function allowedHost(host, extra = process.env.ADDON_ALLOWED_HOSTS ?? '') {
+  if (!host || typeof host !== 'string') return false;
+  let name;
+  try { name = new URL(`http://${host}`).hostname.toLowerCase(); } catch { return false; }
+  if (name === 'localhost') return true;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(name)) return true;          // IPv4-Literal
+  if (/^\[[0-9a-f:.]+\]$/.test(name)) return true;                 // IPv6-Literal
+  return extra.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).includes(name);
+}
+
+/** Nur http(s)-Links ausgeben (kein javascript:/data: aus der YAML). */
+const safeUrl = (u) => { try { return ['http:', 'https:'].includes(new URL(u).protocol) ? u : ''; } catch { return ''; } };
 
 /** POST nur vom eigenen Origin (CSRF-Schutz hinter dem Basic-Auth-Proxy). Pure, für Tests. */
 export function sameOrigin(headers) {
@@ -30,11 +46,13 @@ export function sameOrigin(headers) {
 function page(root, msg = '') {
   const file = join(root, 'data', 'portal-profiles.yml');
   const portals = existsSync(file) ? (loadYaml(readFileSync(file, 'utf8'))?.portals ?? []) : DEFAULT_PORTALS;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const portalRows = withDue(portals, today).map((p) => {
     const when = p.daysLeft === -Infinity ? 'nie aktualisiert' : p.due ? `seit ${-p.daysLeft} Tag(en) fällig` : `fällig in ${p.daysLeft} Tag(en)`;
     const text = existsSync(join(root, 'output', 'portal-profiles', `${slug(p.name)}.md`)) ? 'vorhanden' : '—';
-    return `<tr class="${p.due ? 'due' : ''}"><td>${p.due ? '⚠' : '✓'} <a href="${h(p.url)}" target="_blank" rel="noopener">${h(p.name)}</a></td>
+    const link = safeUrl(p.url);
+    const name = link ? `<a href="${h(link)}" target="_blank" rel="noopener noreferrer">${h(p.name)}</a>` : h(p.name);
+    return `<tr class="${p.due ? 'due' : ''}"><td>${p.due ? '⚠' : '✓'} ${name}</td>
       <td>${h(when)}</td><td>${h(p.last_updated ?? '—')}</td><td>${text}</td>
       <td><form method="post" action="portal-done"><input type="hidden" name="name" value="${h(p.name)}"><button>heute aktualisiert</button></form></td></tr>`;
   }).join('');
@@ -76,7 +94,15 @@ async function body(req) {
 export function handler(root) {
   return async (req, res) => {
     const url = new URL(req.url, 'http://x');
-    const send = (code, type, data, extra = {}) => { res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra }); res.end(data); };
+    const send = (code, type, data, extra = {}) => {
+      res.writeHead(code, {
+        'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', ...extra,
+      });
+      res.end(data);
+    };
+    if (!allowedHost(req.headers.host)) return send(421, 'text/plain; charset=utf-8', 'Host nicht erlaubt');
     try {
       if (req.method === 'GET' && url.pathname === '/') return send(200, 'text/html; charset=utf-8', page(root, url.searchParams.get('msg') ?? ''));
       if (req.method === 'GET' && url.pathname === '/nachweis.xlsx') {
@@ -95,15 +121,21 @@ export function handler(root) {
       if (req.method === 'POST' && url.pathname === '/portal-done') {
         if (!sameOrigin(req.headers)) return send(403, 'text/plain; charset=utf-8', 'Anfrage von fremder Seite abgelehnt');
         const name = (await body(req)).get('name') ?? '';
-        let msg;
-        try {
-          msg = execFileSync(process.execPath, [PORTAL_CLI, 'done', name], { env: { ...process.env, CAREER_OPS_ROOT: root }, encoding: 'utf8' }).trim();
-        } catch (e) { msg = `Fehler: ${String(e.stderr || e.message).trim()}`; }
+        // asynchron mit Timeout (blockiert den Server nicht); Details nur ins Log, dem Client kurz
+        const msg = await new Promise((resolve) => {
+          execFile(process.execPath, [PORTAL_CLI, 'done', name], { env: { ...process.env, CAREER_OPS_ROOT: root }, encoding: 'utf8', timeout: 15_000 },
+            (err, stdout, stderr) => {
+              if (!err) return resolve(stdout.trim().slice(0, 300));
+              console.error(`portal-done ${JSON.stringify(name)}: ${String(stderr || err.message).trim()}`);
+              resolve('Fehler beim Aktualisieren (Details im Dienst-Log)');
+            });
+        });
         return send(303, 'text/plain', '', { Location: `./?msg=${encodeURIComponent(msg)}` });
       }
       return send(404, 'text/plain; charset=utf-8', 'nicht gefunden');
     } catch (e) {
-      return send(500, 'text/plain; charset=utf-8', `Fehler: ${e.message}`);
+      console.error(`Addon-GUI ${req.method} ${url.pathname}: ${e.stack || e.message}`);
+      return send(500, 'text/plain; charset=utf-8', 'Interner Fehler (Details im Dienst-Log)');
     }
   };
 }

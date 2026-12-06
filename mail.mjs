@@ -19,9 +19,25 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync } fr
 import { join, dirname, basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
-import { getCareerOpsRoot, isMainModule, validateFlags, flagValue, coreScript } from './lib/core.mjs';
+import { getCareerOpsRoot, isMainModule, validateFlags, flagValue, coreScript, localDay } from './lib/core.mjs';
 
 const SNIPPET_MAX = 1500;
+// Personenbezogene Dateien (Mails, Empfaenger) nur fuer den Eigentuemer lesbar
+const PRIVATE = { mode: 0o600 };
+
+/** Nach erfolgreichem Versand: Zeile in data/mail-sent.tsv (0600). Scheitert das, ist die Mail
+ *  trotzdem RAUS - die Meldung sagt das ausdruecklich, damit niemand doppelt sendet. */
+export function recordSent(root, { to, subject, attachments, messageId, tracker = '', day }) {
+  const log = join(root, 'data', 'mail-sent.tsv');
+  try {
+    mkdirSync(dirname(log), { recursive: true });
+    if (!existsSync(log)) appendFileSync(log, tsvLine(['date', 'to', 'subject', 'attachments', 'message_id', 'tracker']), PRIVATE);
+    appendFileSync(log, tsvLine([day, to, subject, attachments.map((a) => basename(a)).join(', '), messageId, tracker]), PRIVATE);
+    return { ok: true, log };
+  } catch (e) {
+    return { ok: false, log, message: `Die Mail an ${to} wurde GESENDET, aber das Protokoll ${log} konnte nicht geschrieben werden (${e.message}). Bitte NICHT erneut senden; Zeile von Hand nachtragen.` };
+  }
+}
 
 /** Geparste Mail (mailparser) → reply-watch-Kandidat. Pure, für Tests. */
 export function toCandidate(parsed) {
@@ -101,7 +117,7 @@ async function cmdFetch(cfg, root, days) {
   const existing = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
   const { all, added } = mergeCandidates(existing, incoming);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(all, null, 2));
+  writeFileSync(file, JSON.stringify(all, null, 2), PRIVATE);
   console.log(`${incoming.length} Mails der letzten ${days} Tage gelesen, ${added} neu → ${file}`);
   console.log('Weiter: node reply-watch.mjs   (ordnet Antworten Bewerbungen zu, fragt vor jeder Statusänderung)');
 }
@@ -149,19 +165,18 @@ async function cmdSend(cfg, root, argv) {
     } finally { await client.logout(); }
   } catch (e) { console.log(`Hinweis: Kopie in "Gesendet" fehlgeschlagen (${e.message}). Die Mail ist trotzdem raus.`); }
 
-  const today = new Date().toISOString().slice(0, 10);
-  const log = join(root, 'data', 'mail-sent.tsv');
-  mkdirSync(dirname(log), { recursive: true });
-  if (!existsSync(log)) appendFileSync(log, tsvLine(['date', 'to', 'subject', 'attachments', 'message_id', 'tracker']));
-  appendFileSync(log, tsvLine([today, to, subject, attach.map((a) => basename(a)).join(', '), messageId, tracker ?? '']));
-  console.log(`Protokolliert in ${log}`);
+  const today = localDay();
+  const rec = recordSent(root, { to, subject, attachments: attach, messageId, tracker: tracker ?? '', day: today });
+  if (rec.ok) console.log(`Protokolliert in ${rec.log}`);
+  else { console.error(rec.message); process.exitCode = 3; }
 
   if (tracker) {
     const script = coreScript('set-status.mjs');
     try {
       execFileSync(process.execPath, [script, '--row', tracker, 'Applied', `--note=applied ${today} per E-Mail an ${to}`, '--on', today], { stdio: 'inherit' });
-    } catch {
-      console.log(`Tracker nicht aktualisiert. Von Hand: node set-status.mjs --row ${tracker} Applied --note "applied ${today} per E-Mail"`);
+    } catch (e) {
+      console.error(`Tracker nicht aktualisiert (${e.message}). Mail ist gesendet. Von Hand: node set-status.mjs --row ${tracker} Applied --note "applied ${today} per E-Mail"`);
+      process.exitCode = process.exitCode || 4;
     }
   }
 }
@@ -178,10 +193,9 @@ if (isMainModule(import.meta.url)) {
   const cmd = argv[0];
   if (!['test', 'fetch', 'send'].includes(cmd)) { console.error(USAGE); process.exit(1); }
   const root = getCareerOpsRoot();
-  try {
-    const { config: loadEnv } = await import('dotenv');
-    loadEnv({ path: [join(root, '.env'), join(process.cwd(), '.env')], quiet: true });
-  } catch { /* dotenv optional */ }
+  // Nur die .env der Datenwurzel - eine zufaellige .env im Arbeitsverzeichnis wird nicht gelesen
+  const { config: loadEnv } = await import('dotenv');
+  loadEnv({ path: join(root, '.env'), quiet: true });
   const cfg = config();
   try {
     if (cmd === 'test') await cmdTest(cfg);
